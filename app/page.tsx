@@ -24,6 +24,7 @@ export default function Home() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
 
   // Reviews State
@@ -212,12 +213,13 @@ export default function Home() {
 
   // ==================== CART FUNCTIONS ====================
   const addToCart = (item: any) => {
-    setCart((prev) => {
-      const existing = prev.find((i) => i.name === item.name);
-      if (existing) return prev.map((i) => i.name === item.name ? { ...i, quantity: i.quantity + 1 } : i);
-      return [...prev, { ...item, quantity: 1 }];
-    });
-  };
+  setCart((prev) => {
+    const existing = prev.find((i) => i.name === item.name);
+    if (existing) return prev.map((i) => i.name === item.name ? { ...i, quantity: i.quantity + 1 } : i);
+    return [...prev, { ...item, quantity: 1 }];
+  });
+  setIsCartOpen(true);   
+};
 
   const updateQuantity = (name: string, qty: number) => {
     if (qty < 1) return removeFromCart(name);
@@ -432,16 +434,25 @@ Thank you! 🙏`);
         </div>
       </div>
 
-      {/* CART */}
-      {cart.length > 0 && (
+      {/* CART - with Minimize Button */}
+      {cart.length > 0 && isCartOpen && (
         <div className="fixed bottom-0 left-0 right-0 md:bottom-auto md:top-24 md:right-8 bg-zinc-900 border-t md:border border-orange-500 rounded-t-3xl md:rounded-3xl shadow-2xl w-full md:w-96 p-6 z-50 max-h-[85vh] overflow-auto">
+          
           <div className="flex justify-between items-center mb-4">
             <div className="flex items-center gap-2 font-bold text-xl">
               <ShoppingCart size={26} /> Your Order
             </div>
-            <button onClick={() => setCart([])} className="text-sm text-gray-400 hover:text-white md:hidden">Clear</button>
+            
+            {/* MINIMIZE / CLOSE BUTTON */}
+            <button 
+              onClick={() => setIsCartOpen(false)}
+              className="text-gray-400 hover:text-white transition-colors"
+            >
+              <X size={26} />
+            </button>
           </div>
 
+          {/* Rest of your cart content stays exactly the same */}
           {cart.map((item) => (
             <div key={item.name} className="flex justify-between py-4 border-b border-gray-700">
               <div className="flex-1">
@@ -481,25 +492,20 @@ Thank you! 🙏`);
         </div>
       )}
 
-      {/* FLOATING CART BUTTON (MOBILE) */}
+      {/* FLOATING CART BUTTON - now toggles the panel */}
       {cart.length > 0 && (
-        <button className="fixed bottom-6 right-6 md:hidden bg-orange-500 text-black w-14 h-14 rounded-2xl flex items-center justify-center shadow-2xl z-50">
+        <button 
+          onClick={() => setIsCartOpen(!isCartOpen)}
+          className="fixed bottom-6 right-6 md:hidden bg-orange-500 text-black w-14 h-14 rounded-2xl flex items-center justify-center shadow-2xl z-50"
+        >
           <ShoppingCart size={28} />
-          <span className="absolute -top-1 -right-1 bg-white text-black text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">{cart.length}</span>
+          <span className="absolute -top-1 -right-1 bg-white text-black text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">
+            {cart.length}
+          </span>
         </button>
       )}
 
-      {/* RESERVATIONS
-      <div id="reservations" className="max-w-6xl mx-auto px-4 py-12">
-        <h2 className="text-4xl font-bold text-center mb-10">Make a Reservation</h2>
-        <div className="max-w-lg mx-auto bg-zinc-900 rounded-3xl p-8">
-          <input type="date" className="w-full bg-zinc-800 rounded-2xl px-5 py-4 mb-4" />
-          <input type="time" className="w-full bg-zinc-800 rounded-2xl px-5 py-4 mb-4" />
-          <input type="number" placeholder="Number of people" className="w-full bg-zinc-800 rounded-2xl px-5 py-4 mb-4" />
-          <textarea placeholder="Special requests" className="w-full bg-zinc-800 rounded-3xl px-5 py-4 h-32" />
-          <button className="w-full mt-6 bg-white text-black py-5 rounded-3xl font-bold">Reserve Table</button>
-        </div>
-      </div> */}
+      
 
       {/* CONTACT */}
       <div id="contact" className="bg-zinc-950 py-12">
